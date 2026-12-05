@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #141413;
+  --bg-surface: #1b1a18;
+  --bg-elevated: #22211e;
+  --bg-subtle: #171614;
+  --bg-code: #121210;
+  --border-subtle: #2b2926;
+  --border-strong: #3a3732;
+
+  --text-primary: #eae6de;
+  --text-secondary: #aba59b;
+  --text-muted: #7d786f;
+
+  /* Calm, non-acid editorial accents */
+  --accent-primary: #d19a66;       /* warm muted amber/sand */
+  --accent-primary-hover: #dca978;
+  --accent-primary-soft: rgba(209, 154, 102, 0.12);
+  --accent-primary-border: rgba(209, 154, 102, 0.32);
+
+  --accent-go: #7da6c2;            /* muted slate-blue for Go / Postgres */
+  --accent-go-soft: rgba(125, 166, 194, 0.12);
+  --accent-go-border: rgba(125, 166, 194, 0.3);
+
+  --accent-success: #7ea88b;       /* calm sage green */
+  --accent-success-soft: rgba(126, 168, 139, 0.13);
+  --accent-success-border: rgba(126, 168, 139, 0.32);
+
+  --accent-danger: #c97b7b;        /* muted terracotta red */
+  --accent-danger-soft: rgba(201, 123, 123, 0.12);
+  --accent-danger-border: rgba(201, 123, 123, 0.32);
+
+  --accent-plum: #a896b8;          /* dusty lavender for Staff / gRPC */
+  --accent-plum-soft: rgba(168, 150, 184, 0.12);
+  --accent-plum-border: rgba(168, 150, 184, 0.3);
+
+  --scrollbar-track: #161513;
+  --scrollbar-thumb: #33302b;
+  --scrollbar-thumb-hover: #47433c;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f5f2eb;            /* warm book paper */
+  --bg-surface: #fbf9f5;
+  --bg-elevated: #efeae0;
+  --bg-subtle: #f1ede4;
+  --bg-code: #f0ece2;
+  --border-subtle: #e2dcd0;
+  --border-strong: #cfc7b8;
+
+  --text-primary: #27241f;
+  --text-secondary: #5c564c;
+  --text-muted: #827b70;
+
+  --accent-primary: #a66332;       /* warm burnt sienna */
+  --accent-primary-hover: #8f5327;
+  --accent-primary-soft: rgba(166, 99, 50, 0.1);
+  --accent-primary-border: rgba(166, 99, 50, 0.28);
+
+  --accent-go: #3b6b8c;            /* calm steel blue */
+  --accent-go-soft: rgba(59, 107, 140, 0.1);
+  --accent-go-border: rgba(59, 107, 140, 0.26);
+
+  --accent-success: #3c7353;       /* forest sage */
+  --accent-success-soft: rgba(60, 115, 83, 0.1);
+  --accent-success-border: rgba(60, 115, 83, 0.28);
+
+  --accent-danger: #a84a4a;        /* muted brick */
+  --accent-danger-soft: rgba(168, 74, 74, 0.09);
+  --accent-danger-border: rgba(168, 74, 74, 0.28);
+
+  --accent-plum: #6d5885;
+  --accent-plum-soft: rgba(109, 88, 133, 0.1);
+  --accent-plum-border: rgba(109, 88, 133, 0.26);
+
+  --scrollbar-track: #efeae0;
+  --scrollbar-thumb: #cfc7b8;
+  --scrollbar-thumb-hover: #b8ae9c;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Soft scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Inline code inside theory prose — calm, book-like */
+.prose-inline-code code {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--accent-go-soft);
+  border: 1px solid var(--accent-go-border);
+  color: var(--accent-go);
+  padding: 0.08rem 0.35rem;
+  border-radius: 0.3rem;
+}
