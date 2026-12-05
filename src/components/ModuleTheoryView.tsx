@@ -18,6 +18,7 @@ import {
 import { renderInlineCode } from "@/components/TaskWorkbench";
 import { useProgress } from "@/context/ProgressContext";
 import { useTheme } from "@/context/ThemeContext";
+import { DIFFICULTY_DISPLAY } from "@/data/course";
 import type { CourseModule, CourseTask } from "@/types/course";
 
 interface ModuleTheoryViewProps {
@@ -348,7 +349,9 @@ export function ModuleTheoryView({ courseModule, tasks, nextModule }: ModuleTheo
                     <BookOpen className="h-3.5 w-3.5" />
                     <span>~{task.estimatedMinutes} мин</span>
                     <span>·</span>
-                    <span className="uppercase">{task.difficulty}</span>
+                    <span className={`rounded border px-1.5 py-0.2 text-[10px] font-semibold ${DIFFICULTY_DISPLAY[task.difficulty].cls}`}>
+                      {DIFFICULTY_DISPLAY[task.difficulty].label}
+                    </span>
                   </div>
                   <span className="flex items-center gap-1 font-semibold text-[var(--accent-primary)] transition-transform group-hover:translate-x-0.5">
                     {done ? "Открыть код" : "Решать"}

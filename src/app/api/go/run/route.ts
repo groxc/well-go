@@ -1,9 +1,10 @@
 import { getTaskById } from "@/data/course";
 import { runGoSandbox, runGoTaskTests } from "@/lib/go-runner";
 import { runStaticRules } from "@/lib/proto-validator";
+import { runSqlSandbox, runSqlTask } from "@/lib/sql-runner";
 
 interface RunRequestBody {
-  mode?: "task" | "sandbox";
+  mode?: "task" | "sandbox" | "sql-sandbox";
   taskId?: string;
   code?: string;
   enableRace?: boolean;
@@ -26,6 +27,11 @@ export async function POST(request: Request) {
       return Response.json(result);
     }
 
+    if (body.mode === "sql-sandbox") {
+      const result = runSqlSandbox(code);
+      return Response.json(result);
+    }
+
     if (!body.taskId) {
       return Response.json({ ok: false, error: "Не указан taskId" }, { status: 400 });
     }
@@ -33,6 +39,20 @@ export async function POST(request: Request) {
     const task = getTaskById(body.taskId);
     if (!task) {
       return Response.json({ ok: false, error: `Задача '${body.taskId}' не найдена` }, { status: 404 });
+    }
+
+    if (task.kind === "sql-exec") {
+      if (!task.sqlConfig) {
+        return Response.json({ ok: false, error: "Для SQL-задачи не настроена схема" }, { status: 500 });
+      }
+      const result = runSqlTask({
+        userSql: code,
+        solutionSql: task.solutionCode,
+        config: task.sqlConfig,
+        staticChecks: task.staticChecks,
+        entryFile: task.entryFile,
+      });
+      return Response.json(result);
     }
 
     if (task.kind === "proto-check" || task.kind === "yaml-check") {

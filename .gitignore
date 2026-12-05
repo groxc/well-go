@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local SQLite user progress DB
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

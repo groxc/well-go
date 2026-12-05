@@ -4,40 +4,30 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Code2, Flame, Search } from "lucide-react";
 import { useProgress } from "@/context/ProgressContext";
-import { MODULES, TASKS } from "@/data/course";
-import type { Difficulty } from "@/types/course";
-
-const DIFF_LABELS: Record<Difficulty, { text: string; cls: string }> = {
-  middle: {
-    text: "Middle",
-    cls: "border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] text-[var(--accent-go)]",
-  },
-  "middle-plus": {
-    text: "Middle+",
-    cls: "border-[var(--accent-success-border)] bg-[var(--accent-success-soft)] text-[var(--accent-success)]",
-  },
-  senior: {
-    text: "Senior",
-    cls: "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]",
-  },
-  staff: {
-    text: "Staff",
-    cls: "border-[var(--accent-plum-border)] bg-[var(--accent-plum-soft)] text-[var(--accent-plum)]",
-  },
-};
+import { COURSES, DIFFICULTY_DISPLAY, MODULES, TASKS } from "@/data/course";
+import type { CourseId } from "@/types/course";
 
 export default function TasksCatalogPage() {
   const { completedTasks } = useProgress();
   const [query, setQuery] = useState("");
+  const [courseFilter, setCourseFilter] = useState<"all" | CourseId>("all");
   const [moduleFilter, setModuleFilter] = useState<string>("all");
   const [diffFilter, setDiffFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "todo" | "done">("all");
 
   const moduleMap = useMemo(() => new Map(MODULES.map((m) => [m.slug, m])), []);
+  const visibleModules = useMemo(
+    () =>
+      courseFilter === "all"
+        ? MODULES
+        : MODULES.filter((m) => (m.courseId ?? "go-backend") === courseFilter),
+    [courseFilter]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return TASKS.filter((t) => {
+      if (courseFilter !== "all" && (t.courseId ?? "go-backend") !== courseFilter) return false;
       if (moduleFilter !== "all" && t.moduleSlug !== moduleFilter) return false;
       if (diffFilter !== "all" && t.difficulty !== diffFilter) return false;
       const done = completedTasks.has(t.id);
@@ -49,7 +39,7 @@ export default function TasksCatalogPage() {
       }
       return true;
     });
-  }, [query, moduleFilter, diffFilter, statusFilter, completedTasks]);
+  }, [query, courseFilter, moduleFilter, diffFilter, statusFilter, completedTasks]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
@@ -60,13 +50,51 @@ export default function TasksCatalogPage() {
             Банк боевых заданий ({TASKS.length})
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Фильтруй по модулю, уровню PostgreSQL, сложности или статусу. Все Go-задачи компилируются реальным компилятором.
+            От уровня Студент и Junior до Senior/Staff — Go Backend (39 задач) + SQL для Go (20 задач).
           </p>
         </div>
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-mono text-xs text-[var(--text-secondary)]">
           Выполнено:{" "}
           <span className="font-bold text-[var(--accent-success)]">{completedTasks.size}</span> / {TASKS.length}
         </div>
+      </div>
+
+      {/* Course switcher pills */}
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setCourseFilter("all");
+            setModuleFilter("all");
+          }}
+          className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            courseFilter === "all"
+              ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
+              : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          Все курсы ({TASKS.length})
+        </button>
+        {COURSES.map((c) => {
+          const cnt = TASKS.filter((t) => (t.courseId ?? "go-backend") === c.id).length;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                setCourseFilter(c.id);
+                setModuleFilter("all");
+              }}
+              className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                courseFilter === c.id
+                  ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {c.shortTitle} ({cnt})
+            </button>
+          );
+        })}
       </div>
 
       {/* Filters Toolbar */}
@@ -78,7 +106,7 @@ export default function TasksCatalogPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Поиск: pgx, PgBouncer, map, race, gRPC, FieldMask..."
+              placeholder="Поиск: pgx, PgBouncer, LEFT JOIN, ROW_NUMBER, EXPLAIN, gRPC..."
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
@@ -112,6 +140,9 @@ export default function TasksCatalogPage() {
             className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="all">Любая сложность</option>
+            <option value="student">Студент</option>
+            <option value="junior">Junior</option>
+            <option value="junior-plus">Junior+</option>
             <option value="middle">Middle</option>
             <option value="middle-plus">Middle+</option>
             <option value="senior">Senior</option>
@@ -129,9 +160,9 @@ export default function TasksCatalogPage() {
                 : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            Все модули ({TASKS.length})
+            Все модули
           </button>
-          {MODULES.map((m) => (
+          {visibleModules.map((m) => (
             <button
               key={m.slug}
               type="button"
@@ -142,7 +173,7 @@ export default function TasksCatalogPage() {
                   : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              M{m.order}: {m.shortTitle}
+              {m.courseId === "sql-for-go" ? `SQL-${m.order}` : `Go-${m.order}`}: {m.shortTitle}
             </button>
           ))}
         </div>
@@ -157,7 +188,7 @@ export default function TasksCatalogPage() {
           {filtered.map((task) => {
             const done = completedTasks.has(task.id);
             const mod = moduleMap.get(task.moduleSlug);
-            const diff = DIFF_LABELS[task.difficulty];
+            const diff = DIFFICULTY_DISPLAY[task.difficulty];
             return (
               <Link
                 key={task.id}
@@ -173,7 +204,7 @@ export default function TasksCatalogPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {mod && (
                         <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
-                          M{mod.order} · {mod.shortTitle}
+                          {mod.courseId === "sql-for-go" ? `SQL-${mod.order}` : `Go-${mod.order}`} · {mod.shortTitle}
                         </span>
                       )}
                       {task.levelBadge && (
@@ -200,7 +231,7 @@ export default function TasksCatalogPage() {
                 <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
                   <div className="flex items-center gap-1.5">
                     <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${diff.cls}`}>
-                      {diff.text}
+                      {diff.label}
                     </span>
                     {task.enableRaceFlag && (
                       <span className="flex items-center gap-0.5 rounded border border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent-primary)]">

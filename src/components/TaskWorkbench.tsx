@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { VSCodeWorkspace } from "@/components/VSCodeWorkspace";
 import { useProgress } from "@/context/ProgressContext";
+import { DIFFICULTY_DISPLAY } from "@/data/course";
 import type { CourseModule, CourseTask, RunResult, TaskFile } from "@/types/course";
 
 interface TaskWorkbenchProps {
@@ -26,30 +27,11 @@ interface TaskWorkbenchProps {
   nextTask: CourseTask | null;
 }
 
-const DIFFICULTY_META: Record<CourseTask["difficulty"], { label: string; cls: string }> = {
-  middle: {
-    label: "Middle",
-    cls: "border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] text-[var(--accent-go)]",
-  },
-  "middle-plus": {
-    label: "Middle+",
-    cls: "border-[var(--accent-success-border)] bg-[var(--accent-success-soft)] text-[var(--accent-success)]",
-  },
-  senior: {
-    label: "Senior",
-    cls: "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]",
-  },
-  staff: {
-    label: "Staff",
-    cls: "border-[var(--accent-plum-border)] bg-[var(--accent-plum-soft)] text-[var(--accent-plum)]",
-  },
-};
-
 export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWorkbenchProps) {
   const {
     hydrated,
     completedTasks,
-    markTaskCompleted,
+    recordTaskRun,
     getSavedCode,
     saveCode,
     resetTaskCode,
@@ -108,12 +90,10 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
         });
         const data = (await res.json()) as RunResult;
         setResult(data);
-        if (data.passedAll) {
-          if (!completedTasks.has(task.id)) {
-            setJustSolved(true);
-          }
-          markTaskCompleted(task.id);
+        if (data.passedAll && !completedTasks.has(task.id)) {
+          setJustSolved(true);
         }
+        void recordTaskRun(task.id, data.passedAll, data.durationMs);
       } catch (err) {
         setResult({
           ok: false,
@@ -129,7 +109,7 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
         setRunning(false);
       }
     },
-    [code, completedTasks, markTaskCompleted, task.id, task.kind]
+    [code, completedTasks, recordTaskRun, task.id, task.kind]
   );
 
   const referenceFiles = useMemo<TaskFile[]>(() => {
@@ -145,7 +125,7 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
     return files;
   }, [task.referenceFiles, task.goTestCode]);
 
-  const diffMeta = DIFFICULTY_META[task.difficulty];
+  const diffMeta = DIFFICULTY_DISPLAY[task.difficulty];
 
   return (
     <div className="mx-auto flex max-w-[1680px] flex-col gap-3 px-3 py-3 lg:h-[calc(100vh-3.5rem)] lg:px-5">
@@ -466,7 +446,13 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
             referenceFiles={referenceFiles}
             defaultRace={Boolean(task.enableRaceFlag)}
             allowRaceToggle={task.language === "go"}
-            runLabel={task.kind === "go-test" ? "Запустить go test" : "Проверить контракт"}
+            runLabel={
+              task.kind === "go-test"
+                ? "Запустить go test"
+                : task.kind === "sql-exec"
+                  ? "Выполнить SQL"
+                  : "Проверить контракт"
+            }
           />
         </div>
       </div>

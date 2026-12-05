@@ -17,6 +17,7 @@ import {
   Play,
   RotateCcw,
   Sparkles,
+  Table2,
   Terminal,
   Wand2,
   XCircle,
@@ -186,7 +187,7 @@ export function VSCodeWorkspace({
   const [formatting, setFormatting] = useState<boolean>(false);
   const [formatError, setFormatError] = useState<string | null>(null);
   const [cursorPos, setCursorPos] = useState<{ line: number; col: number }>({ line: 1, col: 1 });
-  const [panelTab, setPanelTab] = useState<"tests" | "terminal" | "problems">("tests");
+  const [panelTab, setPanelTab] = useState<"tests" | "table" | "terminal" | "problems">("tests");
   const [panelExpanded, setPanelExpanded] = useState<boolean>(true);
 
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -221,8 +222,12 @@ export function VSCodeWorkspace({
     setPanelExpanded(true);
     if (result.diagnostics.length > 0 && result.tests.length === 0) {
       setPanelTab("problems");
+    } else if (result.mode === "sql-sandbox" && result.sqlTable) {
+      setPanelTab("table");
     } else if (result.tests.length > 0) {
       setPanelTab("tests");
+    } else if (result.sqlTable) {
+      setPanelTab("table");
     } else {
       setPanelTab("terminal");
     }
@@ -536,6 +541,27 @@ export function VSCodeWorkspace({
               )}
             </button>
 
+            {result?.sqlTable && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPanelTab("table");
+                  setPanelExpanded(true);
+                }}
+                className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                  panelTab === "table"
+                    ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5 text-[var(--accent-go)]" />
+                Результат SQL
+                <span className="rounded-full bg-[var(--accent-go-soft)] px-1.5 font-mono text-[10px] text-[var(--accent-go)]">
+                  {result.sqlTable.rows.length}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -612,8 +638,63 @@ export function VSCodeWorkspace({
                 <span>
                   {language === "go"
                     ? `Выполняется go test -v${enableRace ? " -race" : ""} ./...`
-                    : "Валидация контракта..."}
+                    : language === "sql"
+                      ? "Выполняется SQL-запрос в локальной БД..."
+                      : "Валидация контракта..."}
                 </span>
+              </div>
+            )}
+
+            {result && !running && panelTab === "table" && result.sqlTable && (
+              <div className="space-y-3">
+                {result.sqlTable.columns.length === 0 ? (
+                  <div className="text-[var(--text-muted)]">Запрос выполнен (0 строк возвращено).</div>
+                ) : (
+                  <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+                        <tr>
+                          {result.sqlTable.columns.map((col) => (
+                            <th
+                              key={col}
+                              className="border-b border-[var(--border-subtle)] px-3 py-1.5 font-semibold"
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                        {result.sqlTable.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-[var(--bg-elevated)]/50">
+                            {row.map((cell, cIdx) => (
+                              <td key={cIdx} className="px-3 py-1.5 text-[var(--text-primary)]">
+                                {cell === null ? (
+                                  <span className="italic text-[var(--text-muted)]">NULL</span>
+                                ) : (
+                                  String(cell)
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {result.sqlTable.explainPlan && result.sqlTable.explainPlan.length > 0 && (
+                  <div className="rounded-lg border border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] p-2.5">
+                    <div className="mb-1 text-[11px] font-bold text-[var(--accent-go)] uppercase">
+                      EXPLAIN QUERY PLAN
+                    </div>
+                    {result.sqlTable.explainPlan.map((line, i) => (
+                      <div key={i} className="text-[11px] text-[var(--text-primary)]">
+                        {line}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

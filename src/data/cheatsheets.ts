@@ -282,4 +282,19 @@ export const CHEATSHEET_SECTIONS: CheatSheetSection[] = [
       ["Protobuf", "UNSPECIFIED = 0, int64 для денег, reserved для удалённых тегов", "100% обратная совместимость клиентов"],
     ],
   },
+  {
+    id: "sql-for-go-cheatsheet",
+    title: "SQL для Go-бэкендера: Главные правила производительности",
+    badge: "SQL",
+    description: "Концентрат паттернов, которые избавляют от N+1, гонок и Seq Scan",
+    headers: ["Задача", "Плохой подход", "Продакшн SQL"],
+    rows: [
+      ["LEFT JOIN с фильтром", "WHERE o.status = 'paid' (убивает LEFT JOIN!)", "LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'paid'"],
+      ["Исключение записей", "WHERE id NOT IN (SELECT ...) (баг с NULL!)", "WHERE NOT EXISTS (SELECT 1 FROM ... WHERE ...)"],
+      ["Последняя запись на сущность", "N+1 запросов из Go или GROUP BY + JOIN", "WITH r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ts DESC))"],
+      ["Пагинация глубоких страниц", "LIMIT 20 OFFSET 200000 (O(N))", "WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT 20"],
+      ["Списание со склада / Upsert", "SELECT → if в Go → UPDATE (race condition!)", "UPDATE ... WHERE stock >= $1 RETURNING / INSERT ... ON CONFLICT DO UPDATE"],
+      ["Составной B-Tree индекс", "Колонка диапазона (created_at) первой", "Сначала Equality (=), затем Range/ORDER BY: (user_id, status, created_at DESC)"],
+    ],
+  },
 ];

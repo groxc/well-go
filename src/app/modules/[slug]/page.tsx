@@ -17,7 +17,12 @@ export default async function ModulePage({
     notFound();
   }
   const tasks = getTasksByModule(slug);
-  const nextModule = MODULES.find((m) => m.order === courseModule.order + 1) ?? null;
+  const nextModule =
+    MODULES.find(
+      (m) =>
+        (m.courseId ?? "go-backend") === (courseModule.courseId ?? "go-backend") &&
+        m.order === courseModule.order + 1
+    ) ?? null;
 
   return (
     <ModuleTheoryView

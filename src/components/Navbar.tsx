@@ -3,30 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
   Code2,
   Cpu,
+  Database,
   FileSpreadsheet,
+  Flame,
   Layers,
   Moon,
   Sun,
   Terminal,
-  Trophy,
+  User,
 } from "lucide-react";
 import { useProgress } from "@/context/ProgressContext";
 import { useTheme } from "@/context/ThemeContext";
 import { TASKS } from "@/data/course";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Курс", icon: Layers },
-  { href: "/tasks", label: "Все задания", icon: Code2 },
-  { href: "/sandbox", label: "Песочница Go", icon: Terminal },
+  { href: "/", label: "Курсы", icon: Layers },
+  { href: "/tasks", label: "Задания", icon: Code2 },
+  { href: "/sandbox", label: "Песочница", icon: Terminal },
   { href: "/cheatsheet", label: "Шпаргалки", icon: FileSpreadsheet },
+  { href: "/profile", label: "Профиль", icon: User },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
-  const { completedTasks, xp, totalXp, rank, hydrated } = useProgress();
+  const { completedTasks, xp, profile, streakDays, hydrated, dbConnected } = useProgress();
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -42,7 +44,7 @@ export function Navbar() {
                 Go<span className="text-[var(--accent-primary)]">Forge</span>
               </span>
               <span className="text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-                Backend Study · Go 1.26
+                Go 1.26 · SQL Lab
               </span>
             </div>
           </Link>
@@ -72,24 +74,38 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {hydrated && (
             <>
-              <div className="hidden items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs sm:flex">
-                <BookOpen className="h-3.5 w-3.5 text-[var(--accent-go)]" />
-                <span className="font-mono font-medium text-[var(--text-primary)]">
-                  {completedTasks.size}/{TASKS.length}
-                </span>
-                <span className="text-[var(--text-muted)]">задач</span>
+              <div
+                title={dbConnected ? "Прогресс сохраняется в SQLite (data/goforge.db)" : "Локальный режим"}
+                className="hidden items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] xl:flex"
+              >
+                <Database className="h-3 w-3 text-[var(--accent-success)]" />
+                <span>SQLite</span>
               </div>
 
-              <div
-                className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium lg:flex ${rank.badgeColor}`}
+              {streakDays > 0 && (
+                <div className="hidden items-center gap-1 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--accent-primary)] sm:flex">
+                  <Flame className="h-3.5 w-3.5" />
+                  {streakDays}д
+                </div>
+              )}
+
+              <Link
+                href="/profile"
+                className="hidden items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1 pr-3 pl-1.5 text-xs transition-colors hover:border-[var(--accent-primary-border)] sm:flex"
               >
-                <Trophy className="h-3.5 w-3.5" />
-                <span>{rank.title}</span>
-                <span className="font-mono opacity-85">· {xp}/{totalXp} XP</span>
-              </div>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-sm">
+                  {profile.avatarEmoji}
+                </span>
+                <span className="max-w-[110px] truncate font-semibold text-[var(--text-primary)]">
+                  {profile.name}
+                </span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  {completedTasks.size}/{TASKS.length} · {xp} XP
+                </span>
+              </Link>
             </>
           )}
 
@@ -112,7 +128,6 @@ export function Navbar() {
             )}
           </button>
 
-          {/* Mobile quick links */}
           <div className="flex items-center gap-1 md:hidden">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
