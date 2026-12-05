@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
-import { Sparkles, Table2, Terminal } from "lucide-react";
+import { Layers, Sparkles, Table2, Terminal } from "lucide-react";
 import { VSCodeWorkspace } from "@/components/VSCodeWorkspace";
 import { SANDBOX_TEMPLATES } from "@/data/cheatsheets";
 import type { RunResult, TaskFile } from "@/types/course";
@@ -44,8 +44,7 @@ ORDER BY account_id, created_at;
   {
     id: "sql-explain",
     title: "EXPLAIN QUERY PLAN",
-    code: `-- Проверь план выполнения любого запроса!
-EXPLAIN QUERY PLAN
+    code: `EXPLAIN QUERY PLAN
 SELECT u.name, o.amount_minor
 FROM users u
 JOIN orders o ON o.user_id = u.id
@@ -54,53 +53,96 @@ WHERE o.status = 'paid';
   },
 ];
 
+const TS_SANDBOX_TEMPLATES = [
+  {
+    id: "ts-zod-oneof",
+    title: "Zod v4 + discriminatedUnion",
+    code: `import { z } from "zod";
+
+// Зеркало Protobuf oneof для Next.js BFF -> Go gRPC
+const PaymentSchema = z.object({
+  amountMinor: z.coerce.bigint().refine((v) => v > 0n, "amount > 0"),
+  currency: z.enum(["RUB", "USD"]),
+  method: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("card"), cardToken: z.string().min(8) }),
+    z.object({ kind: z.literal("sbp"), phone: z.string().regex(/^\\+7\\d{10}$/) }),
+  ]),
+});
+
+const ok = PaymentSchema.safeParse({
+  amountMinor: "9007199254740993",
+  currency: "RUB",
+  method: { kind: "sbp", phone: "+79991234567" },
+});
+
+console.log("Valid:", ok.success);
+if (ok.success) {
+  console.log("Safe JSON DTO:", JSON.stringify({
+    ...ok.data,
+    amountMinor: ok.data.amountMinor.toString(),
+  }, null, 2));
+}
+`,
+  },
+  {
+    id: "ts-next-route",
+    title: "Next.js Route Handler Demo",
+    code: `// Тестируем Web Request / Response как в Next.js Route Handler
+async function POST(req: Request): Promise<Response> {
+  const body = (await req.json()) as { from: string; amount: number };
+  return Response.json(
+    { ok: true, transferred: body.amount, from: body.from },
+    { status: 201 }
+  );
+}
+
+const req = new Request("http://localhost/api/transfer", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ from: "wallet-1", amount: 5000 }),
+});
+
+const res = await POST(req);
+console.log("Status:", res.status);
+console.log("Body:", await res.json());
+`,
+  },
+];
+
 const SQL_SANDBOX_SCHEMA_PREVIEW = `-- Доступные таблицы в SQL-песочнице:
 -- users(id, name, email, tier, created_at)
 -- orders(id, user_id, status, amount_minor, created_at)
 -- ledger_entries(id, account_id, delta, created_at)
-
--- Пример данных:
--- users: 1 Алиса (pro), 2 Борис (free), 3 Вера (pro), 4 Глеб (free)
--- orders: 101..105 (paid / canceled / pending)
--- ledger_entries: проводки по счетам 10 и 20
 `;
 
 export default function SandboxPage() {
-  const [sandboxMode, setSandboxMode] = useState<"go" | "sql">("go");
+  const [sandboxMode, setSandboxMode] = useState<"go" | "sql" | "ts">("go");
   const [selectedGoId, setSelectedGoId] = useState(SANDBOX_TEMPLATES[0].id);
   const [selectedSqlId, setSelectedSqlId] = useState(SQL_SANDBOX_TEMPLATES[0].id);
+  const [selectedTsId, setSelectedTsId] = useState(TS_SANDBOX_TEMPLATES[0].id);
   const [goCode, setGoCode] = useState(SANDBOX_TEMPLATES[0].code);
   const [sqlCode, setSqlCode] = useState(SQL_SANDBOX_TEMPLATES[0].code);
+  const [tsCode, setTsCode] = useState(TS_SANDBOX_TEMPLATES[0].code);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
 
-  const selectGoTemplate = (id: string) => {
-    const tpl = SANDBOX_TEMPLATES.find((t) => t.id === id);
-    if (!tpl) return;
-    setSelectedGoId(tpl.id);
-    setGoCode(tpl.code);
-    setResult(null);
-  };
-
-  const selectSqlTemplate = (id: string) => {
-    const tpl = SQL_SANDBOX_TEMPLATES.find((t) => t.id === id);
-    if (!tpl) return;
-    setSelectedSqlId(tpl.id);
-    setSqlCode(tpl.code);
-    setResult(null);
-  };
-
-  const activeCode = sandboxMode === "go" ? goCode : sqlCode;
+  const activeCode = sandboxMode === "go" ? goCode : sandboxMode === "sql" ? sqlCode : tsCode;
 
   const handleRun = useCallback(
     async (enableRace: boolean) => {
       setRunning(true);
+      const apiMode =
+        sandboxMode === "go"
+          ? "sandbox"
+          : sandboxMode === "sql"
+            ? "sql-sandbox"
+            : "ts-sandbox";
       try {
         const res = await fetch("/api/go/run", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            mode: sandboxMode === "go" ? "sandbox" : "sql-sandbox",
+            mode: apiMode,
             code: activeCode,
             enableRace,
           }),
@@ -111,7 +153,7 @@ export default function SandboxPage() {
         setResult({
           ok: false,
           passedAll: false,
-          mode: sandboxMode === "go" ? "sandbox" : "sql-sandbox",
+          mode: apiMode,
           durationMs: 0,
           tests: [],
           stdout: "",
@@ -172,64 +214,119 @@ export default function SandboxPage() {
               <Table2 className="h-3.5 w-3.5" />
               Live SQL
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSandboxMode("ts");
+                setResult(null);
+              }}
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold transition-colors ${
+                sandboxMode === "ts"
+                  ? "bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              TS + Zod
+            </button>
           </div>
 
           <p className="text-xs text-[var(--text-secondary)]">
             {sandboxMode === "go"
-              ? "Пиши package main (go run) или func TestXxx (go test -v -race). Доступны pgx/v5 и grpc."
-              : "Выполняй любые SELECT, CTE, WINDOW, UPSERT и EXPLAIN на предзагруженных таблицах!"}
+              ? "Запуск через локальный Go 1.26 (go run / go test -race, pgx/v5 и grpc)."
+              : sandboxMode === "sql"
+                ? "Выполнение SELECT, CTE, WINDOW, UPSERT и EXPLAIN на живых таблицах."
+                : "Запуск TypeScript на Bun с установленным zod и Web Request/Response!"}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {sandboxMode === "go"
-            ? SANDBOX_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => selectGoTemplate(tpl.id)}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    tpl.id === selectedGoId
-                      ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" />
-                  {tpl.title}
-                </button>
-              ))
-            : SQL_SANDBOX_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => selectSqlTemplate(tpl.id)}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    tpl.id === selectedSqlId
-                      ? "border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] text-[var(--accent-go)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <Table2 className="h-3 w-3 text-[var(--accent-go)]" />
-                  {tpl.title}
-                </button>
-              ))}
+          {sandboxMode === "go" &&
+            SANDBOX_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => {
+                  setSelectedGoId(tpl.id);
+                  setGoCode(tpl.code);
+                  setResult(null);
+                }}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  tpl.id === selectedGoId
+                    ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" />
+                {tpl.title}
+              </button>
+            ))}
+
+          {sandboxMode === "sql" &&
+            SQL_SANDBOX_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => {
+                  setSelectedSqlId(tpl.id);
+                  setSqlCode(tpl.code);
+                  setResult(null);
+                }}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  tpl.id === selectedSqlId
+                    ? "border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] text-[var(--accent-go)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Table2 className="h-3 w-3 text-[var(--accent-go)]" />
+                {tpl.title}
+              </button>
+            ))}
+
+          {sandboxMode === "ts" &&
+            TS_SANDBOX_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => {
+                  setSelectedTsId(tpl.id);
+                  setTsCode(tpl.code);
+                  setResult(null);
+                }}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  tpl.id === selectedTsId
+                    ? "border-[var(--accent-crimson-border)] bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Layers className="h-3 w-3 text-[var(--accent-crimson)]" />
+                {tpl.title}
+              </button>
+            ))}
         </div>
       </div>
 
       <div className="min-h-[600px] flex-1">
         <VSCodeWorkspace
-          entryFile={sandboxMode === "go" ? "main.go" : "query.sql"}
-          language={sandboxMode === "go" ? "go" : "sql"}
+          entryFile={
+            sandboxMode === "go" ? "main.go" : sandboxMode === "sql" ? "query.sql" : "main.ts"
+          }
+          language={
+            sandboxMode === "go" ? "go" : sandboxMode === "sql" ? "sql" : "typescript"
+          }
           code={activeCode}
-          onChange={(next) => (sandboxMode === "go" ? setGoCode(next) : setSqlCode(next))}
+          onChange={(next) => {
+            if (sandboxMode === "go") setGoCode(next);
+            else if (sandboxMode === "sql") setSqlCode(next);
+            else setTsCode(next);
+          }}
           onReset={() => {
             if (sandboxMode === "go") {
-              const tpl = SANDBOX_TEMPLATES.find((t) => t.id === selectedGoId) ?? SANDBOX_TEMPLATES[0];
-              setGoCode(tpl.code);
+              setGoCode((SANDBOX_TEMPLATES.find((t) => t.id === selectedGoId) ?? SANDBOX_TEMPLATES[0]).code);
+            } else if (sandboxMode === "sql") {
+              setSqlCode((SQL_SANDBOX_TEMPLATES.find((t) => t.id === selectedSqlId) ?? SQL_SANDBOX_TEMPLATES[0]).code);
             } else {
-              const tpl =
-                SQL_SANDBOX_TEMPLATES.find((t) => t.id === selectedSqlId) ?? SQL_SANDBOX_TEMPLATES[0];
-              setSqlCode(tpl.code);
+              setTsCode((TS_SANDBOX_TEMPLATES.find((t) => t.id === selectedTsId) ?? TS_SANDBOX_TEMPLATES[0]).code);
             }
           }}
           onRun={handleRun}
@@ -238,7 +335,13 @@ export default function SandboxPage() {
           referenceFiles={sandboxMode === "sql" ? sqlRefs : []}
           defaultRace={sandboxMode === "go" && selectedGoId === "race-demo"}
           allowRaceToggle={sandboxMode === "go"}
-          runLabel={sandboxMode === "go" ? "Запустить Go" : "Выполнить SQL"}
+          runLabel={
+            sandboxMode === "go"
+              ? "Запустить Go"
+              : sandboxMode === "sql"
+                ? "Выполнить SQL"
+                : "Запустить TS"
+          }
         />
       </div>
     </div>

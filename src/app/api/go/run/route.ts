@@ -2,9 +2,10 @@ import { getTaskById } from "@/data/course";
 import { runGoSandbox, runGoTaskTests } from "@/lib/go-runner";
 import { runStaticRules } from "@/lib/proto-validator";
 import { runSqlSandbox, runSqlTask } from "@/lib/sql-runner";
+import { runTsSandbox, runTsTaskTests } from "@/lib/ts-runner";
 
 interface RunRequestBody {
-  mode?: "task" | "sandbox" | "sql-sandbox";
+  mode?: "task" | "sandbox" | "sql-sandbox" | "ts-sandbox";
   taskId?: string;
   code?: string;
   enableRace?: boolean;
@@ -32,6 +33,11 @@ export async function POST(request: Request) {
       return Response.json(result);
     }
 
+    if (body.mode === "ts-sandbox") {
+      const result = await runTsSandbox(code);
+      return Response.json(result);
+    }
+
     if (!body.taskId) {
       return Response.json({ ok: false, error: "Не указан taskId" }, { status: 400 });
     }
@@ -51,6 +57,19 @@ export async function POST(request: Request) {
         config: task.sqlConfig,
         staticChecks: task.staticChecks,
         entryFile: task.entryFile,
+      });
+      return Response.json(result);
+    }
+
+    if (task.kind === "ts-test") {
+      if (!task.tsTestCode) {
+        return Response.json({ ok: false, error: "Для TS-задачи не настроены тесты" }, { status: 500 });
+      }
+      const result = await runTsTaskTests({
+        userCode: code,
+        entryFile: task.entryFile,
+        testCode: task.tsTestCode,
+        staticChecks: task.staticChecks,
       });
       return Response.json(result);
     }

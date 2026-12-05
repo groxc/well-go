@@ -137,6 +137,33 @@ const registerProtobufAndThemes: BeforeMount = (monaco) => {
     },
   });
 
+  // Soft wine-graphite dark theme for Next.js crimson mode
+  monaco.editor.defineTheme("goforge-crimson-dark", {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "comment", foreground: "87747a", fontStyle: "italic" },
+      { token: "keyword", foreground: "d98b8e" },
+      { token: "type", foreground: "9ab8cf" },
+      { token: "type.identifier", foreground: "d9b48f" },
+      { token: "string", foreground: "9bc0a5" },
+      { token: "number", foreground: "caa3c4" },
+      { token: "identifier", foreground: "eee6e8" },
+    ],
+    colors: {
+      "editor.background": "#151012",
+      "editor.foreground": "#eee6e8",
+      "editorLineNumber.foreground": "#69555c",
+      "editorLineNumber.activeForeground": "#c4b0b6",
+      "editor.lineHighlightBackground": "#21191c",
+      "editor.selectionBackground": "#d6828530",
+      "editorCursor.foreground": "#d68285",
+      "editorIndentGuide.background1": "#2e2226",
+      "editorIndentGuide.activeBackground1": "#47353c",
+      "minimap.background": "#130e10",
+    },
+  });
+
   // Calm book-paper light theme
   monaco.editor.defineTheme("goforge-paper-light", {
     base: "vs",
@@ -339,9 +366,11 @@ export function VSCodeWorkspace({
                     color:
                       tab.language === "go"
                         ? "var(--accent-go)"
-                        : tab.language === "protobuf"
-                          ? "var(--accent-primary)"
-                          : "var(--accent-success)",
+                        : tab.language === "typescript"
+                          ? "var(--accent-crimson)"
+                          : tab.language === "protobuf"
+                            ? "var(--accent-primary)"
+                            : "var(--accent-success)",
                   }}
                 />
                 <span>{tab.name}</span>
@@ -475,7 +504,13 @@ export function VSCodeWorkspace({
           path={currentFile.name}
           language={currentFile.language}
           value={currentFile.content}
-          theme={theme === "light" ? "goforge-paper-light" : "goforge-warm-dark"}
+          theme={
+            theme === "light"
+              ? "goforge-paper-light"
+              : theme === "crimson"
+                ? "goforge-crimson-dark"
+                : "goforge-warm-dark"
+          }
           beforeMount={registerProtobufAndThemes}
           onMount={handleMount}
           onChange={(val) => {
@@ -640,7 +675,9 @@ export function VSCodeWorkspace({
                     ? `Выполняется go test -v${enableRace ? " -race" : ""} ./...`
                     : language === "sql"
                       ? "Выполняется SQL-запрос в локальной БД..."
-                      : "Валидация контракта..."}
+                      : language === "typescript"
+                        ? "Запускается bun test (TypeScript + Zod)..."
+                        : "Валидация контракта..."}
                 </span>
               </div>
             )}
@@ -841,7 +878,13 @@ export function VSCodeWorkspace({
           </span>
           <span className="hidden sm:inline">UTF-8</span>
           <span className="uppercase">
-            {language === "go" ? "Go 1.26" : language === "protobuf" ? "Proto3" : language}
+            {language === "go"
+              ? "Go 1.26"
+              : language === "typescript"
+                ? "TypeScript"
+                : language === "protobuf"
+                  ? "Proto3"
+                  : language}
           </span>
         </div>
       </div>

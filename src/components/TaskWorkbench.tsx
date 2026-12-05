@@ -122,8 +122,16 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
         readOnly: true,
       });
     }
+    if (task.tsTestCode) {
+      files.push({
+        name: "solution.test.ts",
+        language: "typescript",
+        content: task.tsTestCode,
+        readOnly: true,
+      });
+    }
     return files;
-  }, [task.referenceFiles, task.goTestCode]);
+  }, [task.referenceFiles, task.goTestCode, task.tsTestCode]);
 
   const diffMeta = DIFFICULTY_DISPLAY[task.difficulty];
 
@@ -307,7 +315,11 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-xs text-[var(--text-secondary)]">
                   <strong className="text-[var(--text-primary)]">Подсказка:</strong> открой вкладку{" "}
                   <code className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[var(--accent-go)]">
-                    {task.goTestCode ? "solution_test.go" : task.referenceFiles?.[0]?.name ?? task.entryFile}
+                    {task.goTestCode
+                      ? "solution_test.go"
+                      : task.tsTestCode
+                        ? "solution.test.ts"
+                        : task.referenceFiles?.[0]?.name ?? task.entryFile}
                   </code>{" "}
                   в редакторе справа, чтобы видеть точные тесты, или вернись к{" "}
                   <Link
@@ -449,9 +461,11 @@ export function TaskWorkbench({ task, courseModule, prevTask, nextTask }: TaskWo
             runLabel={
               task.kind === "go-test"
                 ? "Запустить go test"
-                : task.kind === "sql-exec"
-                  ? "Выполнить SQL"
-                  : "Проверить контракт"
+                : task.kind === "ts-test"
+                  ? "Запустить bun test"
+                  : task.kind === "sql-exec"
+                    ? "Выполнить SQL"
+                    : "Проверить контракт"
             }
           />
         </div>

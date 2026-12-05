@@ -15,7 +15,7 @@ export interface UserProfile {
   goal: string;
   dailyTarget: number;
   bio: string;
-  theme: "dark" | "light";
+  theme: "dark" | "light" | "crimson";
   createdAt: string;
   updatedAt: string;
 }
@@ -42,7 +42,7 @@ export interface ActivityEntry {
 export interface StudyNote {
   id: number;
   title: string;
-  courseId: "go-backend" | "sql-for-go";
+  courseId: "go-backend" | "sql-for-go" | "nextjs-go";
   content: string;
   updatedAt: string;
 }
@@ -159,7 +159,7 @@ export function getProfileState(profileId = 1) {
     goal: String(row.goal),
     dailyTarget: Number(row.daily_target),
     bio: String(row.bio),
-    theme: row.theme === "light" ? "light" : "dark",
+    theme: row.theme === "light" ? "light" : row.theme === "crimson" ? "crimson" : "dark",
     lastTaskId: row.last_task_id ? String(row.last_task_id) : null,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
@@ -266,7 +266,12 @@ export function getProfileState(profileId = 1) {
   ).map<StudyNote>((n) => ({
     id: Number(n.id),
     title: String(n.title),
-    courseId: n.course_id === "sql-for-go" ? "sql-for-go" : "go-backend",
+    courseId:
+      n.course_id === "sql-for-go"
+        ? "sql-for-go"
+        : n.course_id === "nextjs-go"
+          ? "nextjs-go"
+          : "go-backend",
     content: String(n.content),
     updatedAt: String(n.updated_at),
   }));

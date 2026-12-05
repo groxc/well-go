@@ -1,4 +1,4 @@
-export type CourseId = "go-backend" | "sql-for-go";
+export type CourseId = "go-backend" | "sql-for-go" | "nextjs-go";
 
 export type Difficulty =
   | "student"
@@ -9,9 +9,9 @@ export type Difficulty =
   | "senior"
   | "staff";
 
-export type TaskKind = "go-test" | "proto-check" | "yaml-check" | "sql-exec";
+export type TaskKind = "go-test" | "proto-check" | "yaml-check" | "sql-exec" | "ts-test";
 
-export type EditorLanguage = "go" | "protobuf" | "sql" | "yaml";
+export type EditorLanguage = "go" | "protobuf" | "sql" | "yaml" | "typescript";
 
 export interface TheoryBlock {
   id: string;
@@ -108,6 +108,7 @@ export interface CourseTask {
   referenceFiles?: TaskFile[];
   goTestCode?: string;
   goSupportCode?: string;
+  tsTestCode?: string;
   sqlConfig?: SqlTaskConfig;
   staticChecks?: StaticCheckRule[];
   hints: TaskHint[];
@@ -123,8 +124,8 @@ export interface CourseModule {
   shortTitle: string;
   subtitle: string;
   description: string;
-  accent: "cyan" | "blue" | "emerald" | "amber" | "violet";
-  icon: "cpu" | "database" | "globe" | "file-code" | "zap" | "table";
+  accent: "cyan" | "blue" | "emerald" | "amber" | "violet" | "crimson";
+  icon: "cpu" | "database" | "globe" | "file-code" | "zap" | "table" | "layers";
   estimatedHours: string;
   skills: string[];
   theory: TheoryBlock[];
@@ -154,7 +155,7 @@ export interface SqlTableResult {
 export interface RunResult {
   ok: boolean;
   passedAll: boolean;
-  mode: "go-test" | "proto-check" | "yaml-check" | "sql-exec" | "sandbox" | "sql-sandbox";
+  mode: "go-test" | "proto-check" | "yaml-check" | "sql-exec" | "ts-test" | "sandbox" | "sql-sandbox" | "ts-sandbox";
   durationMs: number;
   tests: TestCaseResult[];
   stdout: string;

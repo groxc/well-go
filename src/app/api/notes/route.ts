@@ -4,7 +4,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       title?: string;
-      courseId?: "go-backend" | "sql-for-go";
+      courseId?: "go-backend" | "sql-for-go" | "nextjs-go";
       content?: string;
     };
     const title = (body.title ?? "").trim();
@@ -12,10 +12,12 @@ export async function POST(request: Request) {
       return Response.json({ ok: false, error: "Укажи заголовок заметки" }, { status: 400 });
     }
     const db = getDb();
+    const validCourse =
+      body.courseId === "sql-for-go" || body.courseId === "nextjs-go" ? body.courseId : "go-backend";
     db.prepare(
       `INSERT INTO study_notes (profile_id, title, course_id, content, updated_at)
        VALUES (1, ?, ?, ?, datetime('now'))`
-    ).run(title.slice(0, 120), body.courseId === "sql-for-go" ? "sql-for-go" : "go-backend", (body.content ?? "").slice(0, 4000));
+    ).run(title.slice(0, 120), validCourse, (body.content ?? "").slice(0, 4000));
 
     return Response.json({ ok: true, ...getProfileState(1) });
   } catch (err) {

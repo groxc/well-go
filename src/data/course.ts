@@ -5,6 +5,8 @@ import { mod2Postgres, mod2Tasks } from "./modules/mod2-postgres";
 import { mod3Http, mod3Tasks } from "./modules/mod3-http";
 import { mod4Proto, mod4Tasks } from "./modules/mod4-proto";
 import { mod5Grpc, mod5Tasks } from "./modules/mod5-grpc";
+import { nextMod1AppRouter, nextMod1Tasks, nextMod2Tasks, nextMod2Zod } from "./modules/next-mod1-mod2";
+import { nextMod3Bff, nextMod3Tasks, nextMod4GrpcProto, nextMod4Tasks } from "./modules/next-mod3-mod4";
 import { sqlMod1Joins, sqlMod1Tasks, sqlMod2Tasks, sqlMod2Windows } from "./modules/sql-mod1-mod2";
 import { sqlMod3Mutations, sqlMod3Tasks, sqlMod4Indexes, sqlMod4Tasks } from "./modules/sql-mod3-mod4";
 import { sqlWarmupTasks } from "./modules/sql-warmup-tasks";
@@ -76,7 +78,16 @@ export const COURSES: CourseTrack[] = [
     subtitle: "SELECT & JOIN · CTE & Оконные функции · UPSERT & Keyset · Индексы & EXPLAIN",
     description:
       "Практический курс SQL от базовых выборок (Студент/Junior) до Оконных функций и EXPLAIN QUERY PLAN с живой таблицей результатов.",
-    badge: "Доп. курс · Live SQL",
+    badge: "Курс #2 · Live SQL",
+  },
+  {
+    id: "nextjs-go",
+    title: "Next.js + Go (Zod, BFF, gRPC & Proto)",
+    shortTitle: "Next.js + Go",
+    subtitle: "App Router & Cache · Zod v4 · BFF Proxy · gRPC / Connect-RPC · buf Go+TS",
+    description:
+      "Все фишки Next.js 16 и реальная связка с Go-микросервисами: Server/Client Components, Zod-валидация, BFF, gRPC-коды и единый Protobuf.",
+    badge: "Курс #3 · Next + Go",
   },
 ];
 
@@ -95,7 +106,14 @@ const sqlModules: CourseModule[] = [
   sqlMod4Indexes,
 ].map((m) => ({ ...m, courseId: "sql-for-go" as const }));
 
-export const MODULES: CourseModule[] = [...goModules, ...sqlModules];
+const nextModules: CourseModule[] = [
+  nextMod1AppRouter,
+  nextMod2Zod,
+  nextMod3Bff,
+  nextMod4GrpcProto,
+].map((m) => ({ ...m, courseId: "nextjs-go" as const }));
+
+export const MODULES: CourseModule[] = [...goModules, ...sqlModules, ...nextModules];
 
 function normalizeModuleTasks(modules: CourseModule[], rawTasks: CourseTask[], courseId: CourseId): CourseTask[] {
   const result: CourseTask[] = [];
@@ -134,10 +152,18 @@ const rawSqlTasks: CourseTask[] = [
   ...sqlMod4Tasks,
 ];
 
+const rawNextTasks: CourseTask[] = [
+  ...nextMod1Tasks,
+  ...nextMod2Tasks,
+  ...nextMod3Tasks,
+  ...nextMod4Tasks,
+];
+
 const goTasks = normalizeModuleTasks(goModules, rawGoTasks, "go-backend");
 const sqlTasks = normalizeModuleTasks(sqlModules, rawSqlTasks, "sql-for-go");
+const nextTasks = normalizeModuleTasks(nextModules, rawNextTasks, "nextjs-go");
 
-export const TASKS: CourseTask[] = [...goTasks, ...sqlTasks];
+export const TASKS: CourseTask[] = [...goTasks, ...sqlTasks, ...nextTasks];
 
 export function getCourseById(id: CourseId): CourseTrack {
   return COURSES.find((c) => c.id === id) ?? COURSES[0];

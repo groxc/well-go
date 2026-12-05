@@ -12,7 +12,7 @@ export interface ProfileData {
   goal: string;
   dailyTarget: number;
   bio: string;
-  theme: "dark" | "light";
+  theme: "dark" | "light" | "crimson";
   lastTaskId: string | null;
   createdAt: string;
   updatedAt: string;

@@ -29,7 +29,7 @@ const NAV_ITEMS = [
 export function Navbar() {
   const pathname = usePathname();
   const { completedTasks, xp, profile, streakDays, hydrated, dbConnected } = useProgress();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
@@ -44,7 +44,7 @@ export function Navbar() {
                 Go<span className="text-[var(--accent-primary)]">Forge</span>
               </span>
               <span className="text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-                Go 1.26 · SQL Lab
+                Go · SQL · Next.js
               </span>
             </div>
           </Link>
@@ -109,24 +109,50 @@ export function Navbar() {
             </>
           )}
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={theme === "dark" ? "Включить бумажную светлую тему" : "Включить тёплую тёмную тему"}
-            className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          <div
+            className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5 text-[11px]"
+            title="Переключение цветовой темы"
           >
-            {theme === "dark" ? (
-              <>
-                <Sun className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                <span className="hidden xl:inline">Бумага</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-3.5 w-3.5 text-[var(--accent-go)]" />
-                <span className="hidden xl:inline">Графит</span>
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => setTheme("dark")}
+              title="Тёплый графит"
+              className={`flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                theme === "dark"
+                  ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Moon className="h-3 w-3" />
+              <span className="hidden xl:inline">Графит</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme("crimson")}
+              title="Мягкий бордо (тема Next.js)"
+              className={`flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                theme === "crimson"
+                  ? "bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--accent-crimson)]"
+              }`}
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[#cf7d7f]" />
+              <span className="hidden xl:inline">Бордо</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme("light")}
+              title="Бумажная светлая"
+              className={`flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                theme === "light"
+                  ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Sun className="h-3 w-3" />
+              <span className="hidden xl:inline">Бумага</span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-1 md:hidden">
             {NAV_ITEMS.map((item) => {

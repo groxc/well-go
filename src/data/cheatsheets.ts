@@ -297,4 +297,19 @@ export const CHEATSHEET_SECTIONS: CheatSheetSection[] = [
       ["Составной B-Tree индекс", "Колонка диапазона (created_at) первой", "Сначала Equality (=), затем Range/ORDER BY: (user_id, status, created_at DESC)"],
     ],
   },
+  {
+    id: "next-go-grpc-zod-cheatsheet",
+    title: "Next.js 16 + Zod + Go gRPC/Proto: Памятка интеграции",
+    badge: "Next + Go",
+    description: "Архитектурные правила связки Next.js BFF с Go-микросервисами",
+    headers: ["Область", "Как НЕ надо", "Production Way (Next.js + Go)"],
+    rows: [
+      ["gRPC из браузера", "Пытаться открыть raw gRPC напрямую из client-side fetch", "Next.js Server (RSC / Route Handler) → Go gRPC, либо Connect-RPC"],
+      ["Секреты и токены", "Класть JWT в localStorage и Go URL в NEXT_PUBLIC_*", "httpOnly cookie → Next.js BFF → Authorization: Bearer к внутреннему Go"],
+      ["Валидация входа/выхода", "Доверять req.json() и типам TS в рантайме", "Zod safeParse + z.discriminatedUnion (зеркало Proto oneof) + z.coerce"],
+      ["Proto int64 в JSON", "Response.json({ balance: 9007199254740993n }) → TypeError!", "Явно конвертировать bigint → string перед JSON-сериализацией"],
+      ["Несколько Go-сервисов", "Последовательный await user; await wallet; await recs", "Promise.allSettled + graceful degradation для некритичных сервисов"],
+      ["Кодогенерация Monorepo", "Писать TS-интерфейсы руками отдельно от .proto", "Единый buf.gen.yaml: protoc-gen-go + protoc-gen-go-grpc + protoc-gen-es"],
+    ],
+  },
 ];

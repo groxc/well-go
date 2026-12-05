@@ -21,7 +21,7 @@ export async function PATCH(request: Request) {
       goal?: string;
       dailyTarget?: number;
       bio?: string;
-      theme?: "dark" | "light";
+      theme?: "dark" | "light" | "crimson";
       lastTaskId?: string | null;
     };
 
@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
       sets.push("bio = ?");
       vals.push(body.bio.slice(0, 500));
     }
-    if (body.theme === "dark" || body.theme === "light") {
+    if (body.theme === "dark" || body.theme === "light" || body.theme === "crimson") {
       sets.push("theme = ?");
       vals.push(body.theme);
     }

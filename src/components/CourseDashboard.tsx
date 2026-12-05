@@ -39,6 +39,7 @@ const MODULE_ICONS: Record<CourseModule["icon"], React.ComponentType<{ className
   "file-code": FileCode2,
   zap: Zap,
   table: Table2,
+  layers: Layers,
 };
 
 const ACCENT_STYLES: Record<
@@ -69,6 +70,11 @@ const ACCENT_STYLES: Record<
     iconCls: "bg-[var(--accent-plum-soft)] text-[var(--accent-plum)] border-[var(--accent-plum-border)]",
     badgeCls: "bg-[var(--accent-plum-soft)] text-[var(--accent-plum)] border-[var(--accent-plum-border)]",
     barColor: "var(--accent-plum)",
+  },
+  crimson: {
+    iconCls: "bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] border-[var(--accent-crimson-border)]",
+    badgeCls: "bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] border-[var(--accent-crimson-border)]",
+    barColor: "var(--accent-crimson)",
   },
 };
 
@@ -126,6 +132,33 @@ const SQL_TRACK_STEPS = [
   },
 ];
 
+const NEXT_TRACK_STEPS = [
+  {
+    level: "Этап 1",
+    title: "App Router, RSC & Cache",
+    desc: "Donut Pattern, async params/searchParams, Route Handlers и точечный revalidateTag",
+    taskId: "n1-st-search-params",
+  },
+  {
+    level: "Этап 2",
+    title: "Zod v4 + FormData + oneof",
+    desc: "safeParse, z.coerce для env и форм, discriminatedUnion (пара к Proto oneof) и refine",
+    taskId: "n2-st-zod-register",
+  },
+  {
+    level: "Этап 3",
+    title: "Next.js BFF → Go HTTP",
+    desc: "httpOnly Cookie → Bearer JWT, AbortSignal.timeout, Zod-валидация ответа и allSettled",
+    taskId: "n3-jrp-typed-go-client",
+  },
+  {
+    level: "Этап 4",
+    title: "Next.js + gRPC / Connect / Proto",
+    desc: "Monorepo buf (Go + TS), google.api.http, маппинг 16 gRPC кодов и BigInt/int64",
+    taskId: "n4-md-grpc-to-http-mapper",
+  },
+];
+
 export function CourseDashboard() {
   const [activeCourse, setActiveCourse] = useState<CourseId>("go-backend");
   const {
@@ -140,7 +173,7 @@ export function CourseDashboard() {
     getCourseProgress,
     hydrated,
   } = useProgress();
-  const { theme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   const totalDone = completedTasks.size;
   const overallPercent = Math.round((totalDone / TASKS.length) * 100);
@@ -151,7 +184,12 @@ export function CourseDashboard() {
 
   const activeModules = getModulesByCourse(activeCourse);
   const activeCourseTasks = getTasksByCourse(activeCourse);
-  const roadmap = activeCourse === "go-backend" ? PG_LEVELS : SQL_TRACK_STEPS;
+  const roadmap =
+    activeCourse === "go-backend"
+      ? PG_LEVELS
+      : activeCourse === "sql-for-go"
+        ? SQL_TRACK_STEPS
+        : NEXT_TRACK_STEPS;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
@@ -161,26 +199,18 @@ export function CourseDashboard() {
           <div className="lg:col-span-8">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
               <BookOpen className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              Личная локальная академия · 2 курса · {TASKS.length} боевых заданий · прогресс в SQLite
+              Личная локальная академия · 3 курса · {TASKS.length} заданий · прогресс в SQLite
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
-              Спокойная среда для глубокого{" "}
-              <span className="text-[var(--accent-primary)]">Go & SQL Backend</span>
+              Full-Stack тренажёр{" "}
+              <span className="text-[var(--accent-primary)]">Go · SQL · Next.js</span>
             </h1>
             <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Два плотных практических курса в одном месте: основной трек{" "}
-              <strong className="font-semibold text-[var(--text-primary)]">Go Backend</strong> (internals{" "}
-              <code className="rounded border border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] px-1.5 py-0.5 font-mono text-xs text-[var(--accent-go)]">
-                map/for/if
-              </code>
-              , PostgreSQL L1–L4, HTTP, Protobuf, gRPC) и дополнительный трек{" "}
-              <strong className="font-semibold text-[var(--text-primary)]">SQL для Go</strong> с живым
-              выполнением запросов, таблицей результатов и проверкой{" "}
-              <code className="rounded border border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-xs text-[var(--accent-primary)]">
-                EXPLAIN
-              </code>
-              .
+              Три плотных курса с лестницей <strong className="text-[var(--text-primary)]">Студент → Staff</strong>:
+              {" "}Go Backend (<code className="font-mono text-xs text-[var(--accent-go)]">map/for/if</code>, PG L1–L4, HTTP, gRPC),
+              {" "}живой <strong className="text-[var(--text-primary)]">SQL для Go</strong> (JOIN, Оконные функции, EXPLAIN) и{" "}
+              <strong className="text-[var(--accent-crimson)]">Next.js + Zod + gRPC/Proto</strong> (App Router, BFF, Connect-RPC).
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -194,11 +224,14 @@ export function CourseDashboard() {
               </Link>
               <button
                 type="button"
-                onClick={() => setActiveCourse(activeCourse === "go-backend" ? "sql-for-go" : "go-backend")}
-                className="flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary-border)] hover:bg-[var(--bg-elevated)]"
+                onClick={() => {
+                  setActiveCourse("nextjs-go");
+                  if (theme !== "crimson") setTheme("crimson");
+                }}
+                className="flex items-center gap-2 rounded-xl border border-[var(--accent-crimson-border)] bg-[var(--accent-crimson-soft)] px-4 py-3 text-sm font-semibold text-[var(--accent-crimson)] transition-colors hover:brightness-105"
               >
-                <Table2 className="h-4 w-4 text-[var(--accent-go)]" />
-                {activeCourse === "go-backend" ? "Перейти к курсу SQL для Go" : "Вернуться к курсу Go Backend"}
+                <Layers className="h-4 w-4" />
+                Курс Next.js + Go (тема Бордо)
               </button>
               <Link
                 href="/profile"
@@ -242,7 +275,7 @@ export function CourseDashboard() {
 
             <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-4 text-center">
               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
-                <div className="font-mono text-sm font-bold text-[var(--text-primary)]">2</div>
+                <div className="font-mono text-sm font-bold text-[var(--text-primary)]">3</div>
                 <div className="text-[11px] text-[var(--text-muted)]">Курса</div>
               </div>
               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
@@ -260,8 +293,8 @@ export function CourseDashboard() {
         </div>
       </section>
 
-      {/* Dual Course Selector Cards */}
-      <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* 3-Course Selector Cards */}
+      <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
         {COURSES.map((course) => {
           const isSelected = course.id === activeCourse;
           const cp = getCourseProgress(course.id);
@@ -273,7 +306,9 @@ export function CourseDashboard() {
               onClick={() => setActiveCourse(course.id)}
               className={`rounded-2xl border p-5 text-left transition-all ${
                 isSelected
-                  ? "border-[var(--accent-primary)] bg-[var(--bg-surface)] ring-1 ring-[var(--accent-primary-border)]"
+                  ? course.id === "nextjs-go"
+                    ? "border-[var(--accent-crimson)] bg-[var(--bg-surface)] ring-1 ring-[var(--accent-crimson-border)]"
+                    : "border-[var(--accent-primary)] bg-[var(--bg-surface)] ring-1 ring-[var(--accent-primary-border)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]"
               }`}
             >
@@ -282,16 +317,18 @@ export function CourseDashboard() {
                   className={`rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
                     course.id === "go-backend"
                       ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
-                      : "border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] text-[var(--accent-go)]"
+                      : course.id === "sql-for-go"
+                        ? "border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] text-[var(--accent-go)]"
+                        : "border-[var(--accent-crimson-border)] bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)]"
                   }`}
                 >
                   {course.badge}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-secondary)]">
-                  {hydrated ? cp.done : 0}/{cp.total} задач · {hydrated ? cp.percent : 0}%
+                  {hydrated ? cp.done : 0}/{cp.total} · {hydrated ? cp.percent : 0}%
                 </span>
               </div>
-              <h2 className="mt-2.5 text-lg font-bold text-[var(--text-primary)]">{course.title}</h2>
+              <h2 className="mt-2.5 text-base font-bold text-[var(--text-primary)]">{course.title}</h2>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">{course.subtitle}</p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                 <div
@@ -299,7 +336,11 @@ export function CourseDashboard() {
                   style={{
                     width: `${hydrated ? cp.percent : 0}%`,
                     backgroundColor:
-                      course.id === "go-backend" ? "var(--accent-primary)" : "var(--accent-go)",
+                      course.id === "go-backend"
+                        ? "var(--accent-primary)"
+                        : course.id === "sql-for-go"
+                          ? "var(--accent-go)"
+                          : "var(--accent-crimson)",
                   }}
                 />
               </div>
@@ -307,8 +348,16 @@ export function CourseDashboard() {
                 <span>
                   {modsCount} модулей · {cp.totalXp} XP
                 </span>
-                <span className={isSelected ? "font-semibold text-[var(--accent-primary)]" : ""}>
-                  {isSelected ? "Открыт ниже ↓" : "Выбрать курс"}
+                <span
+                  className={
+                    isSelected
+                      ? course.id === "nextjs-go"
+                        ? "font-semibold text-[var(--accent-crimson)]"
+                        : "font-semibold text-[var(--accent-primary)]"
+                      : ""
+                  }
+                >
+                  {isSelected ? "Открыт ниже ↓" : "Выбрать"}
                 </span>
               </div>
             </button>
@@ -323,28 +372,49 @@ export function CourseDashboard() {
             <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
               {activeCourse === "go-backend" ? (
                 <Database className="h-4 w-4" />
-              ) : (
+              ) : activeCourse === "sql-for-go" ? (
                 <Table2 className="h-4 w-4" />
+              ) : (
+                <Layers className="h-4 w-4 text-[var(--accent-crimson)]" />
               )}
-              {activeCourse === "go-backend" ? "Главный трек Go Backend" : "Маршрут курса SQL для Go"}
+              {activeCourse === "go-backend"
+                ? "Главный трек Go Backend"
+                : activeCourse === "sql-for-go"
+                  ? "Маршрут курса SQL для Go"
+                  : "Маршрут Next.js + Go (Zod, BFF, gRPC)"}
             </div>
             <h2 className="mt-1 text-xl font-bold text-[var(--text-primary)]">
               {activeCourse === "go-backend"
                 ? "Эволюция подключения к PostgreSQL: Level 1 → Level 4"
-                : "От правильных схем и JOIN до Оконных функций и EXPLAIN"}
+                : activeCourse === "sql-for-go"
+                  ? "От правильных схем и JOIN до Оконных функций и EXPLAIN"
+                  : "От App Router и Zod к BFF и gRPC / Connect-RPC с Go"}
             </h2>
           </div>
-          <Link
-            href={
-              activeCourse === "go-backend"
-                ? "/modules/postgres-levels"
-                : "/modules/sql-joins-modeling"
-            }
-            className="flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            Открыть теорию
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-3">
+            {activeCourse === "nextjs-go" && theme !== "crimson" && (
+              <button
+                type="button"
+                onClick={() => setTheme("crimson")}
+                className="rounded-lg border border-[var(--accent-crimson-border)] bg-[var(--accent-crimson-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-crimson)] hover:brightness-105"
+              >
+                Включить тему «Бордо»
+              </button>
+            )}
+            <Link
+              href={
+                activeCourse === "go-backend"
+                  ? "/modules/postgres-levels"
+                  : activeCourse === "sql-for-go"
+                    ? "/modules/sql-joins-modeling"
+                    : "/modules/next-app-router-core"
+              }
+              className="flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              Открыть теорию
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -388,12 +458,16 @@ export function CourseDashboard() {
               <Layers className="h-5 w-5 text-[var(--accent-primary)]" />
               {activeCourse === "go-backend"
                 ? `Модули курса Go Backend (${activeModules.length})`
-                : `Модули курса SQL для Go (${activeModules.length})`}
+                : activeCourse === "sql-for-go"
+                  ? `Модули курса SQL для Go (${activeModules.length})`
+                  : `Модули курса Next.js + Go (${activeModules.length})`}
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               {activeCourse === "go-backend"
                 ? `Теория с антипаттернами «До / После» и ${activeCourseTasks.length} задач с реальным компилятором Go.`
-                : `Живое выполнение SQL-запросов, таблица результатов и ${activeCourseTasks.length} задач с проверкой EXPLAIN и DDL.`}
+                : activeCourse === "sql-for-go"
+                  ? `Живое выполнение SQL-запросов, таблица результатов и ${activeCourseTasks.length} задач с проверкой EXPLAIN и DDL.`
+                  : `Все фишки App Router, Zod v4, BFF и gRPC/Connect-RPC — ${activeCourseTasks.length} задач на реальном bun test + Proto/buf.`}
             </p>
           </div>
           <Link

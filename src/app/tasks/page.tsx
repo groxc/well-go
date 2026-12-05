@@ -50,7 +50,7 @@ export default function TasksCatalogPage() {
             Банк боевых заданий ({TASKS.length})
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            От уровня Студент и Junior до Senior/Staff — Go Backend (39 задач) + SQL для Go (20 задач).
+            От уровня Студент и Junior до Senior/Staff — Go Backend, SQL для Go и Next.js + Zod/gRPC ({TASKS.length} задач).
           </p>
         </div>
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-mono text-xs text-[var(--text-secondary)]">
@@ -173,7 +173,11 @@ export default function TasksCatalogPage() {
                   : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {m.courseId === "sql-for-go" ? `SQL-${m.order}` : `Go-${m.order}`}: {m.shortTitle}
+              {m.courseId === "sql-for-go"
+                ? `SQL-${m.order}`
+                : m.courseId === "nextjs-go"
+                  ? `Next-${m.order}`
+                  : `Go-${m.order}`}: {m.shortTitle}
             </button>
           ))}
         </div>
@@ -204,7 +208,11 @@ export default function TasksCatalogPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {mod && (
                         <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
-                          {mod.courseId === "sql-for-go" ? `SQL-${mod.order}` : `Go-${mod.order}`} · {mod.shortTitle}
+                          {mod.courseId === "sql-for-go"
+                            ? `SQL-${mod.order}`
+                            : mod.courseId === "nextjs-go"
+                              ? `Next-${mod.order}`
+                              : `Go-${mod.order}`} · {mod.shortTitle}
                         </span>
                       )}
                       {task.levelBadge && (

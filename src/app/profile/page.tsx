@@ -493,6 +493,7 @@ export default function ProfilePage() {
                     ["all", "Все"],
                     ["go-backend", "Go"],
                     ["sql-for-go", "SQL"],
+                    ["nextjs-go", "Next"],
                   ] as const
                 ).map(([v, label]) => (
                   <button
@@ -527,6 +528,7 @@ export default function ProfilePage() {
                 >
                   <option value="go-backend">Go Backend</option>
                   <option value="sql-for-go">SQL для Go</option>
+                  <option value="nextjs-go">Next.js + Go</option>
                 </select>
               </div>
               <textarea
@@ -554,7 +556,11 @@ export default function ProfilePage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="rounded border border-[var(--accent-go-border)] bg-[var(--accent-go-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent-go)]">
-                        {n.courseId === "sql-for-go" ? "SQL для Go" : "Go Backend"}
+                        {n.courseId === "sql-for-go"
+                          ? "SQL для Go"
+                          : n.courseId === "nextjs-go"
+                            ? "Next.js + Go"
+                            : "Go Backend"}
                       </span>
                       <h3 className="mt-1 text-xs font-bold text-[var(--text-primary)]">{n.title}</h3>
                     </div>

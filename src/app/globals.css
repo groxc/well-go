@@ -36,6 +36,10 @@
   --accent-plum-soft: rgba(168, 150, 184, 0.12);
   --accent-plum-border: rgba(168, 150, 184, 0.3);
 
+  --accent-crimson: #cf7d7f;       /* calm soft rosewood for Next.js */
+  --accent-crimson-soft: rgba(207, 125, 127, 0.12);
+  --accent-crimson-border: rgba(207, 125, 127, 0.32);
+
   --scrollbar-track: #161513;
   --scrollbar-thumb: #33302b;
   --scrollbar-thumb-hover: #47433c;
@@ -76,10 +80,59 @@
   --accent-plum-soft: rgba(109, 88, 133, 0.1);
   --accent-plum-border: rgba(109, 88, 133, 0.26);
 
+  --accent-crimson: #9e4b52;
+  --accent-crimson-soft: rgba(158, 75, 82, 0.1);
+  --accent-crimson-border: rgba(158, 75, 82, 0.28);
+
   --scrollbar-track: #efeae0;
   --scrollbar-thumb: #cfc7b8;
   --scrollbar-thumb-hover: #b8ae9c;
   color-scheme: light;
+}
+
+/* Calm softly reddish / wine-graphite theme tailored for Next.js study */
+[data-theme="crimson"] {
+  --bg-canvas: #171214;
+  --bg-surface: #20191c;
+  --bg-elevated: #282024;
+  --bg-subtle: #1b1518;
+  --bg-code: #151012;
+  --border-subtle: #34282d;
+  --border-strong: #47363d;
+
+  --text-primary: #efe8ea;
+  --text-secondary: #b8a8ad;
+  --text-muted: #8a787e;
+
+  --accent-primary: #d68285;       /* soft muted rosewood/crimson */
+  --accent-primary-hover: #e09295;
+  --accent-primary-soft: rgba(214, 130, 133, 0.13);
+  --accent-primary-border: rgba(214, 130, 133, 0.34);
+
+  --accent-go: #8faec7;
+  --accent-go-soft: rgba(143, 174, 199, 0.12);
+  --accent-go-border: rgba(143, 174, 199, 0.3);
+
+  --accent-success: #86ad92;
+  --accent-success-soft: rgba(134, 173, 146, 0.13);
+  --accent-success-border: rgba(134, 173, 146, 0.32);
+
+  --accent-danger: #d98282;
+  --accent-danger-soft: rgba(217, 130, 130, 0.14);
+  --accent-danger-border: rgba(217, 130, 130, 0.34);
+
+  --accent-plum: #ba9cb8;
+  --accent-plum-soft: rgba(186, 156, 184, 0.13);
+  --accent-plum-border: rgba(186, 156, 184, 0.32);
+
+  --accent-crimson: #d68285;
+  --accent-crimson-soft: rgba(214, 130, 133, 0.14);
+  --accent-crimson-border: rgba(214, 130, 133, 0.35);
+
+  --scrollbar-track: #1a1417;
+  --scrollbar-thumb: #3c2e34;
+  --scrollbar-thumb-hover: #523e46;
+  color-scheme: dark;
 }
 
 @theme inline {
